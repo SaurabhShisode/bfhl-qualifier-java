@@ -29,6 +29,9 @@ public class BfhlClient {
         this.http = new RestTemplate();
     }
 
+
+
+
     public void run() {
         try {
             String generateUrl = props.getGenerateUrl();
