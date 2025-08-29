@@ -31,7 +31,6 @@ public class BfhlClient {
 
     public void run() {
         try {
-            // 1) Generate webhook
             String generateUrl = props.getGenerateUrl();
             Map<String, Object> body = new HashMap<>();
             body.put("name", props.getName());
@@ -51,17 +50,15 @@ public class BfhlClient {
             String accessToken = getText(genJson, "accessToken", "token");
 
             if (webhookUrl == null || webhookUrl.isBlank()) {
-                webhookUrl = props.getSubmitFallbackUrl(); // fallback per PDF
+                webhookUrl = props.getSubmitFallbackUrl();
             }
             if (accessToken == null || accessToken.isBlank()) {
                 System.err.println("No accessToken returned; cannot submit.");
                 return;
             }
 
-            // 2) Choose which SQL file to use (Odd/Even by last two digits of regNo)
             String sql = resolveSql(props.getRegNo());
 
-            // 3) Persist selected SQL locally (project build folder)
             File out = new File("build/bfhl-final-query.sql");
             out.getParentFile().mkdirs();
             try (FileOutputStream fos = new FileOutputStream(out)) {
@@ -69,7 +66,6 @@ public class BfhlClient {
             }
             System.out.println("Saved final SQL to: " + out.getAbsolutePath());
 
-            // 4) Submit finalQuery to webhook with JWT
             Map<String, Object> submit = new HashMap<>();
             submit.put("finalQuery", sql);
 
@@ -103,13 +99,12 @@ public class BfhlClient {
     }
 
     private String resolveSql(String regNo) throws Exception {
-        // Allow override via env var (handy while testing)
         String override = System.getenv("FINAL_SQL");
         if (override != null && !override.isBlank()) return override.trim();
 
         int lastTwo = extractLastTwoDigits(regNo);
         boolean isOdd = (lastTwo % 2) == 1;
-        String resource =  "sql/question2.sql";
+        String resource = "sql/question2.sql";
 
         ClassPathResource res = new ClassPathResource(resource);
         if (!res.exists()) throw new IllegalStateException("Missing SQL resource: " + resource);
@@ -120,12 +115,10 @@ public class BfhlClient {
     }
 
     private int extractLastTwoDigits(String s) {
-        // grab last two digits anywhere in string
         Matcher m = Pattern.compile("(\\d{2})(?!.*\\d)").matcher(s);
         if (m.find()) {
             return Integer.parseInt(m.group(1));
         }
-        // if no 2 digits, fall back to last single digit or 0
         m = Pattern.compile("(\\d)(?!.*\\d)").matcher(s);
         return m.find() ? Integer.parseInt(m.group(1)) : 0;
     }
