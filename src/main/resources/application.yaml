@@ -1,0 +1,9 @@
+bfhl:
+  name: "Saurabh Shisode"       
+  regNo: "22BCE11258"       # 
+  email: "shisodesaurabh48@gmail.com" 
+
+
+  generateUrl: "https://bfhldevapigw.healthrx.co.in/hiring/generateWebhook/JAVA"
+  submitFallbackUrl: "https://bfhldevapigw.healthrx.co.in/hiring/testWebhook/JAVA"
+
